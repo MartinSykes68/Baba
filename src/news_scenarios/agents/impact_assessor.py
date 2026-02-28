@@ -124,12 +124,40 @@ class ImpactAgent(BaseAgent):
 
         for scenario in scenarios:
             try:
+                # Infer affected sectors from narrative text
+                all_sectors = {
+                    "Energy", "Materials", "Industrials", "Consumer Discretionary",
+                    "Consumer Staples", "Health Care", "Financials",
+                    "Information Technology", "Communication Services",
+                    "Utilities", "Real Estate",
+                }
+                narrative_lower = scenario.narrative.lower()
+                sector_keywords = {
+                    "Energy": ["oil", "gas", "energy", "fuel", "petroleum", "opec"],
+                    "Materials": ["mining", "metals", "steel", "rubber", "materials", "rare earth", "copper"],
+                    "Industrials": ["manufacturing", "defence", "defense", "aerospace", "industrial", "factory", "automotive"],
+                    "Consumer Discretionary": ["retail", "consumer", "luxury", "automotive", "tesla"],
+                    "Consumer Staples": ["food", "household", "consumer staple", "supermarket", "grocery"],
+                    "Health Care": ["health", "pharma", "medical", "drug", "hospital"],
+                    "Financials": ["bank", "financial", "insurance", "interest rate", "monetary"],
+                    "Information Technology": ["tech", "semiconductor", "chip", "software", "nvidia", "ai"],
+                    "Communication Services": ["telecom", "media", "communication"],
+                    "Utilities": ["utility", "electricity", "power", "grid", "national grid"],
+                    "Real Estate": ["property", "real estate", "housing", "construction"],
+                }
+                affected = []
+                for sector, keywords in sector_keywords.items():
+                    if any(kw in narrative_lower for kw in keywords):
+                        affected.append(sector)
+                if not affected:
+                    affected = ["Industrials"]  # Default fallback
+
                 scenario_dict = {
                     "title": scenario.title,
                     "narrative": scenario.narrative,
                     "probability": scenario.probability.value,
                     "time_horizon": scenario.time_horizon,
-                    "affected_sectors": [],  # Could be enriched from scenario data
+                    "affected_sectors": affected,
                     "supply_chain_impact": "",
                 }
 

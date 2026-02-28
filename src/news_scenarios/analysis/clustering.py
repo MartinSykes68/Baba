@@ -71,13 +71,24 @@ class ClusteringPipeline:
             )
 
         data = np.array(embeddings)
+        n_items = len(embeddings)
+
+        # Adapt parameters to dataset size
+        min_cluster_size = self.hdbscan_params["min_cluster_size"]
+        min_samples = self.hdbscan_params["min_samples"]
+        if n_items < 50:
+            # For small datasets, lower thresholds to find clusters
+            min_cluster_size = max(3, min(min_cluster_size, n_items // 5))
+            min_samples = max(2, min(min_samples, min_cluster_size - 1))
 
         # Step 1: UMAP reduction
-        n_components = min(self.umap_params["n_components"], len(embeddings) - 2)
-        n_neighbors = min(self.umap_params["n_neighbors"], len(embeddings) - 1)
+        n_components = min(self.umap_params["n_components"], n_items - 2)
+        n_neighbors = min(self.umap_params["n_neighbors"], n_items - 1)
+        if n_items < 30:
+            n_neighbors = max(3, n_items // 4)
         logger.info(
             f"Running UMAP: {data.shape[1]}d → {n_components}d "
-            f"({len(embeddings)} items)"
+            f"({n_items} items, n_neighbors={n_neighbors})"
         )
         reducer = umap.UMAP(
             n_neighbors=n_neighbors,
@@ -90,12 +101,12 @@ class ClusteringPipeline:
 
         # Step 2: HDBSCAN clustering
         logger.info(
-            f"Running HDBSCAN: min_cluster_size={self.hdbscan_params['min_cluster_size']}, "
-            f"min_samples={self.hdbscan_params['min_samples']}"
+            f"Running HDBSCAN: min_cluster_size={min_cluster_size}, "
+            f"min_samples={min_samples}"
         )
         clusterer = hdbscan.HDBSCAN(
-            min_cluster_size=self.hdbscan_params["min_cluster_size"],
-            min_samples=self.hdbscan_params["min_samples"],
+            min_cluster_size=min_cluster_size,
+            min_samples=min_samples,
             metric=self.hdbscan_params["metric"],
             cluster_selection_method=self.hdbscan_params["cluster_selection_method"],
         )
