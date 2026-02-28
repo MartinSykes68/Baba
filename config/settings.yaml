@@ -1,0 +1,78 @@
+system:
+  rolling_window_days: 30
+  decay_rate: 0.05
+  daily_run_time: "06:00"
+  max_articles_per_source_per_day: 500
+
+news_sources:
+  guardian:
+    enabled: true
+    sections:
+      - "politics"
+      - "business"
+      - "world"
+    page_size: 50
+    max_pages: 10
+  newsapi:
+    enabled: true
+    categories:
+      - "business"
+      - "general"
+    countries:
+      - "gb"
+      - "us"
+    page_size: 100
+  gnews:
+    enabled: false
+    topics:
+      - "world"
+      - "business"
+      - "nation"
+    max_results: 100
+  rss:
+    enabled: true
+    feeds:
+      - name: "BBC News - World"
+        url: "http://feeds.bbci.co.uk/news/world/rss.xml"
+        category: "international"
+      - name: "BBC News - Business"
+        url: "http://feeds.bbci.co.uk/news/business/rss.xml"
+        category: "business"
+      - name: "BBC News - UK Politics"
+        url: "http://feeds.bbci.co.uk/news/politics/rss.xml"
+        category: "uk_politics"
+
+embeddings:
+  model: "all-MiniLM-L6-v2"
+  dimension: 384
+  batch_size: 64
+
+clustering:
+  umap:
+    n_neighbors: 15
+    n_components: 10
+    min_dist: 0.0
+    metric: "cosine"
+  hdbscan:
+    min_cluster_size: 5
+    min_samples: 3
+    metric: "euclidean"
+    cluster_selection_method: "eom"
+
+llm:
+  provider: "anthropic"
+  model: "claude-sonnet-4-20250514"
+  max_tokens: 4096
+  temperature: 0.3
+
+companies:
+  markets:
+    - "UK"
+    - "US"
+  uk_index: "FTSE350"
+  us_index: "SP500"
+
+database:
+  sqlite_path: "data/news.db"
+  chromadb_path: "data/chromadb"
+  reports_path: "data/reports"
